@@ -1,0 +1,314 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up | RetailIQ</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            padding: 25px;
+            background: linear-gradient(120deg, #172554, #64748b);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .website {
+            width: 100%;
+            max-width: 1100px;
+            min-height: 680px;
+            background: #f7f7f7;
+            border: 6px solid rgba(255,255,255,.35);
+            border-radius: 25px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            min-height: 65px;
+            padding: 15px 35px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: white;
+            border-bottom: 1px solid #eee;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .logo {
+            font-size: 25px;
+            font-weight: bold;
+            color: #0755e9;
+        }
+
+        nav {
+            display: flex;
+            gap: 22px;
+            align-items: center;
+        }
+
+        nav a {
+            font-size: 13px;
+            text-decoration: none;
+            color: #333;
+        }
+
+        nav a:hover {
+            color: #0755e9;
+        }
+
+        .nav-button {
+            border: 1px solid #ddd;
+            padding: 9px 15px;
+            border-radius: 4px;
+        }
+
+        .signup-area {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 45px 20px;
+        }
+
+        .signup-card {
+            width: 390px;
+            max-width: 100%;
+            background: white;
+            padding: 30px;
+        }
+
+        .account-label {
+            display: inline-block;
+            padding: 5px 10px;
+            background: #f0f0f0;
+            color: #666;
+            font-size: 11px;
+            margin-bottom: 13px;
+        }
+
+        h1 {
+            font-size: 26px;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 13px;
+            color: #777;
+            margin-bottom: 22px;
+        }
+
+        .message {
+            font-size: 12px;
+            margin-bottom: 12px;
+        }
+
+        .error {
+            color: #dc2626;
+        }
+
+        .success {
+            color: #15803d;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 16px;
+            border: 1px solid #ddd;
+            outline: none;
+            font-size: 13px;
+        }
+
+        input:focus {
+            border-color: #0755e9;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: #1199b2;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-size: 15px;
+            cursor: pointer;
+            margin-top: 5px;
+        }
+
+        button:hover {
+            background: #087d96;
+        }
+
+        .login-link {
+            text-align: center;
+            margin-top: 22px;
+            font-size: 13px;
+            color: #666;
+        }
+
+        .login-link a {
+            color: #0755e9;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        footer {
+            background: #ededed;
+            padding: 30px;
+            text-align: center;
+            color: #666;
+            font-size: 12px;
+        }
+
+        footer h3 {
+            color: #0755e9;
+            margin-bottom: 10px;
+        }
+
+        footer p {
+            margin-top: 8px;
+        }
+
+        @media(max-width: 650px) {
+            body {
+                padding: 8px;
+            }
+
+            header {
+                padding: 15px;
+            }
+
+            nav {
+                gap: 12px;
+                flex-wrap: wrap;
+            }
+
+            .signup-card {
+                padding: 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="website">
+
+    <header>
+
+        <div class="logo">» RetailIQ</div>
+
+        <nav>
+            <a href="/">Home</a>
+            <a href="/#products">Products</a>
+            <a href="{{ url_for('login') }}" class="nav-button">Login</a>
+            <a href="{{ url_for('signup') }}">Sign Up</a>
+        </nav>
+
+    </header>
+
+    <main class="signup-area">
+
+        <div class="signup-card">
+
+            <span class="account-label">Create Account</span>
+
+            <h1>Create an account</h1>
+
+            <p class="subtitle">
+                Please enter your details to get started.
+            </p>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% for category, message in messages %}
+                    <p class="message {{ category }}">{{ message }}</p>
+                {% endfor %}
+            {% endwith %}
+
+            <form method="POST" action="{{ url_for('signup') }}">
+
+                <label>Full Name</label>
+
+                <input
+                    type="text"
+                    name="name"
+                    placeholder="Enter your full name"
+                    required
+                >
+
+                <label>Email Address</label>
+
+                <input
+                    type="email"
+                    name="email"
+                    placeholder="Enter your email"
+                    required
+                >
+
+                <label>Password</label>
+
+                <input
+                    type="password"
+                    name="password"
+                    placeholder="Create a password"
+                    minlength="8"
+                    required
+                >
+
+                <label>Confirm Password</label>
+
+                <input
+                    type="password"
+                    name="confirm_password"
+                    placeholder="Confirm your password"
+                    minlength="8"
+                    required
+                >
+
+                <button type="submit">Create Account</button>
+
+            </form>
+
+            <p class="login-link">
+                Already have an account?
+                <a href="{{ url_for('login') }}">Log in</a>
+            </p>
+
+        </div>
+
+    </main>
+
+    <footer>
+
+        <h3>RetailIQ Shopping</h3>
+
+        <p>Smart Shopping. Better Recommendations.</p>
+
+        <p>Powered by RetailIQ Customer Analytics</p>
+
+    </footer>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,471 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>RetailIQ | Smart Shopping</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<!-- TOP HEADER -->
+
+<header class="top-header">
+
+    <a href="/" class="brand">
+        <span class="brand-icon">R</span>
+        <span>Retail<span>IQ</span></span>
+    </a>
+
+    <div class="search-box">
+        <input type="text" id="productSearch"
+               placeholder="Search for products...">
+        <button type="button" onclick="searchProducts()">⌕</button>
+    </div>
+
+    <div class="header-actions">
+
+        {% if session.get('customer_email') %}
+            <a href="{{ url_for('logout') }}" class="header-action">
+                <span>♙</span>
+                <small>Logout</small>
+            </a>
+        {% else %}
+            <a href="{{ url_for('login') }}" class="header-action">
+                <span>♙</span>
+                <small>Account</small>
+            </a>
+        {% endif %}
+
+        <a href="#products" class="header-action">
+            <span>♡</span>
+            <small>Wishlist</small>
+        </a>
+
+        <a href="{{ url_for('view_cart') }}" class="header-action cart-icon">
+            <span>🛒</span>
+            <small>Cart</small>
+            <b>{{ cart_count }}</b>
+        </a>
+
+    </div>
+
+</header>
+
+
+<!-- SECOND NAVIGATION -->
+
+<nav class="main-nav">
+
+    <a href="/" class="nav-item active">Home</a>
+    <a href="#products" class="nav-item">Shop</a>
+    <a href="#products" class="nav-item">Deals</a>
+    <a href="#products" class="nav-item">New Arrivals</a>
+    <a href="#recommendations" class="nav-item">Best Sellers</a>
+    <a href="#about" class="nav-item">Contact Us</a>
+
+</nav>
+
+
+<!-- MAIN LAYOUT -->
+
+<div class="page-layout">
+
+
+    <!-- CATEGORY SIDEBAR -->
+
+    <aside class="sidebar">
+
+        <div class="browse-heading">
+            <span>☰</span>
+            Browse Categories
+        </div>
+
+        {% set categories = products | map(attribute='category')
+                                      | select | unique | list %}
+
+        {% for category in categories %}
+
+        <a href="#products"
+           class="category-link"
+           onclick="filterCategory('{{ category | e }}'); return false;">
+
+            <span>
+                {% if category == 'Electronics' %}▣
+                {% elif category == 'Fashion' %}♧
+                {% elif category == 'Accessories' %}◇
+                {% elif category == 'Home & Living' %}⌂
+                {% elif category == 'Beauty' %}♡
+                {% elif category == 'Sports' %}⚽
+                {% else %}◈
+                {% endif %}
+            </span>
+
+            {{ category }}
+
+        </a>
+
+        {% endfor %}
+
+        <a href="#products"
+           class="view-categories"
+           onclick="filterCategory('all'); return false;">
+            View All Categories →
+        </a>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+
+    <main class="main-content">
+
+
+        <!-- HERO BANNER -->
+
+        <section class="hero-banner">
+
+            <div class="hero-text">
+
+                <span class="eyebrow">WELCOME TO RETAILIQ</span>
+
+                <h1>Discover. Shop. Enjoy.</h1>
+
+                <p>
+                    Find the best products at the best prices.
+                    <br>
+                    Smart shopping. Better recommendations.
+                </p>
+
+                <a href="#products" class="primary-button">
+                    Shop Now
+                </a>
+
+            </div>
+
+            <div class="hero-images">
+
+                {% for product in products[:3] %}
+
+                <img src="{{ product.image }}"
+                     alt="{{ product.name }}"
+                     loading="lazy">
+
+                {% endfor %}
+
+            </div>
+
+        </section>
+
+
+        <!-- CUSTOMER BENEFITS -->
+
+        <section class="benefits">
+
+            <div class="benefit-item">
+                <span>🚚</span>
+                <div>
+                    <strong>Free Shipping</strong>
+                    <small>On orders over ₹999</small>
+                </div>
+            </div>
+
+            <div class="benefit-item">
+                <span>🛡</span>
+                <div>
+                    <strong>Secure Payments</strong>
+                    <small>Safe shopping experience</small>
+                </div>
+            </div>
+
+            <div class="benefit-item">
+                <span>📦</span>
+                <div>
+                    <strong>Easy Returns</strong>
+                    <small>Simple return process</small>
+                </div>
+            </div>
+
+            <div class="benefit-item">
+                <span>🎧</span>
+                <div>
+                    <strong>Customer Support</strong>
+                    <small>We're here to help</small>
+                </div>
+            </div>
+
+        </section>
+
+
+        <!-- SHOP BY CATEGORY -->
+
+        <section class="content-section">
+
+            <div class="section-heading">
+                <h2>Shop by Category</h2>
+                <a href="#products"
+                   onclick="filterCategory('all')">
+                    View All →
+                </a>
+            </div>
+
+            <div class="category-grid">
+
+                {% for category in categories %}
+
+                <div class="category-card"
+                     onclick="filterCategory('{{ category | e }}')">
+
+                    <div class="category-symbol">
+                        {% if category == 'Electronics' %}📱
+                        {% elif category == 'Fashion' %}👕
+                        {% elif category == 'Accessories' %}🎒
+                        {% elif category == 'Home & Living' %}🛋
+                        {% elif category == 'Beauty' %}🧴
+                        {% elif category == 'Sports' %}👟
+                        {% else %}🛍️
+                        {% endif %}
+                    </div>
+
+                    <p>{{ category }}</p>
+
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+        </section>
+
+
+        <!-- BEST SELLERS / RECOMMENDATIONS -->
+
+        <section class="content-section"
+                 id="recommendations">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Best Sellers</h2>
+                    <p>Popular products selected using customer purchase history</p>
+                </div>
+                <a href="#products">View All →</a>
+            </div>
+
+            <div class="best-seller-grid">
+
+                {% for product in recommended_products %}
+
+                <div class="best-seller-card">
+
+                    <img src="{{ product.image }}"
+                         alt="{{ product.name }}"
+                         loading="lazy">
+
+                    <div class="seller-details">
+
+                        <h3>{{ product.name }}</h3>
+
+                        <p class="seller-category">
+                            {{ product.category }}
+                        </p>
+
+                        <p class="seller-price">
+                            ₹{{ product.price }}
+                        </p>
+
+                        <small class="purchase-count">
+                            Purchased {{ product.total_quantity }} times
+                        </small>
+
+                        <a href="{{ url_for('add_to_cart', product_id=product.id) }}"
+                           class="small-cart-button">
+                            🛒 Add
+                        </a>
+
+                    </div>
+
+                </div>
+
+                {% else %}
+
+                <p class="empty-message">
+                    No recommended products available yet.
+                </p>
+
+                {% endfor %}
+
+            </div>
+
+        </section>
+
+
+        <!-- ALL PRODUCTS -->
+
+        <section class="content-section"
+                 id="products">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Explore Our Products</h2>
+                    <p>Discover our latest collection</p>
+                </div>
+            </div>
+
+            <div class="product-grid">
+
+                {% for product in products %}
+
+                <div class="product-card"
+                     data-name="{{ product.name | lower }}"
+                     data-category="{{ product.category | default('', true) | lower }}">
+
+                    <div class="product-image">
+
+                        <img src="{{ product.image }}"
+                             alt="{{ product.name }}"
+                             loading="lazy">
+
+                    </div>
+
+                    <h3>{{ product.name }}</h3>
+
+                    <p class="product-category">
+                        {{ product.category }}
+                    </p>
+
+                    <div class="product-bottom">
+
+                        <strong>₹{{ product.price }}</strong>
+
+                        <a href="{{ url_for('add_to_cart', product_id=product.id) }}"
+                           class="add-button">
+                            Add to Cart
+                        </a>
+
+                    </div>
+
+                </div>
+
+                {% else %}
+
+                <p class="empty-message">
+                    No products available.
+                </p>
+
+                {% endfor %}
+
+            </div>
+
+            <p id="noProducts" class="empty-message" hidden>
+                No matching products found.
+            </p>
+
+        </section>
+
+    </main>
+
+</div>
+
+
+<!-- FOOTER -->
+
+<footer id="about">
+
+    <h2>RetailIQ Shopping</h2>
+
+    <p>Smart Shopping. Better Recommendations.</p>
+
+    <p>Powered by RetailIQ Customer Analytics</p>
+
+    <div class="footer-bottom">
+        © 2026 RetailIQ. All Rights Reserved.
+    </div>
+
+</footer>
+
+
+<!-- SEARCH AND CATEGORY FILTER -->
+
+<script>
+
+function searchProducts() {
+
+    const searchValue =
+        document.getElementById("productSearch")
+        .value.toLowerCase().trim();
+
+    const cards = document.querySelectorAll(".product-card");
+
+    let visibleCount = 0;
+
+    cards.forEach(card => {
+
+        const name = card.dataset.name || "";
+        const category = card.dataset.category || "";
+
+        const match =
+            name.includes(searchValue) ||
+            category.includes(searchValue);
+
+        card.style.display = match ? "" : "none";
+
+        if (match) visibleCount++;
+
+    });
+
+    document.getElementById("noProducts").hidden =
+        visibleCount !== 0;
+
+    document.getElementById("products").scrollIntoView({
+        behavior: "smooth"
+    });
+
+}
+
+
+function filterCategory(category) {
+
+    const cards = document.querySelectorAll(".product-card");
+
+    let visibleCount = 0;
+
+    cards.forEach(card => {
+
+        const cardCategory =
+            card.dataset.category || "";
+
+        const match =
+            category === "all" ||
+            cardCategory === category.toLowerCase();
+
+        card.style.display = match ? "" : "none";
+
+        if (match) visibleCount++;
+
+    });
+
+    document.getElementById("productSearch").value = "";
+
+    document.getElementById("noProducts").hidden =
+        visibleCount !== 0;
+
+    document.getElementById("products").scrollIntoView({
+        behavior: "smooth"
+    });
+
+}
+
+
+document.getElementById("productSearch")
+    .addEventListener("input", searchProducts);
+
+</script>
+
+</body>
+</html>

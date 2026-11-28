@@ -1,0 +1,268 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Cart - RetailIQ</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        .cart-section {
+            padding: 40px 6%;
+            min-height: 65vh;
+        }
+
+        .cart-section h2 {
+            font-size: 30px;
+            margin-bottom: 25px;
+            color: #172554;
+        }
+
+        .cart-item {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+            background: white;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px #ddd;
+        }
+
+        .cart-item img {
+            width: 130px;
+            height: 120px;
+            object-fit: contain;
+        }
+
+        .cart-details {
+            flex: 1;
+        }
+
+        .cart-details h3 {
+            margin-bottom: 10px;
+            color: #172554;
+        }
+
+        .cart-details p {
+            margin: 8px 0;
+            color: #555;
+        }
+
+        .remove-button {
+            display: inline-block;
+            background: #dc2626;
+            color: white;
+            padding: 10px 16px;
+            border-radius: 6px;
+            text-decoration: none;
+        }
+
+        .remove-button:hover {
+            background: #b91c1c;
+        }
+
+        .cart-total {
+            text-align: right;
+            font-size: 25px;
+            font-weight: bold;
+            margin-top: 30px;
+            color: #172554;
+        }
+
+        .cart-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .empty-cart {
+            text-align: center;
+            padding: 60px 15px;
+            background: white;
+            border-radius: 10px;
+        }
+
+        .empty-cart h3 {
+            margin-bottom: 15px;
+        }
+
+        .checkout-button {
+            display: inline-block;
+            background: #15803d;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 6px;
+            text-decoration: none;
+        }
+
+        .checkout-button:hover {
+            background: #166534;
+        }
+
+        @media (max-width: 600px) {
+            .cart-item {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .cart-item img {
+                width: 100%;
+            }
+
+            .cart-total {
+                text-align: left;
+            }
+
+            .cart-actions {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .cart-actions a {
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Header -->
+    <header>
+        <div class="logo">RetailIQ Shopping</div>
+
+        <nav>
+            <a href="/">Home</a>
+            <a href="/cart">Cart ({{ cart_count }})</a>
+        </nav>
+    </header>
+
+
+    <!-- Shopping Cart -->
+    <section class="cart-section">
+
+        <h2>My Shopping Cart</h2>
+
+        {% if cart_items %}
+
+            <!-- Cart Products -->
+            {% for item in cart_items %}
+
+                <div class="cart-item">
+
+                    <img
+                        src="{{ item.product.image }}"
+                        alt="{{ item.product.name }}"
+                    >
+
+                    <div class="cart-details">
+
+                        <h3>{{ item.product.name }}</h3>
+
+                        <p>
+                            Category:
+                            {{ item.product.category }}
+                        </p>
+
+                        <p>
+                            Unit Price:
+                            ₹{{ item.product.price }}
+                        </p>
+
+                        <p>
+                            Quantity:
+                            {{ item.quantity }}
+                        </p>
+
+                        <p>
+                            <strong>
+                                Subtotal: ₹{{ item.item_total }}
+                            </strong>
+                        </p>
+
+                    </div>
+
+                    <a
+                        class="remove-button"
+                        href="{{ url_for(
+                            'remove_from_cart',
+                            product_id=item.product.id
+                        ) }}"
+                    >
+                        Remove
+                    </a>
+
+                </div>
+
+            {% endfor %}
+
+
+            <!-- Total Amount -->
+            <div class="cart-total">
+                Total Amount: ₹{{ total }}
+            </div>
+
+
+            <!-- Cart Actions -->
+            <div class="cart-actions">
+
+                <a href="/" class="shop-button">
+                    Continue Shopping
+                </a>
+
+                <a href="/clear-cart" class="remove-button">
+                    Clear Cart
+                </a>
+
+                <a href="/checkout" class="checkout-button">
+                    Proceed to Checkout
+                </a>
+
+            </div>
+
+
+        {% else %}
+
+            <!-- Empty Cart -->
+            <div class="empty-cart">
+
+                <h3>Your Shopping Cart is Empty!</h3>
+
+                <p>
+                    You haven't added any products to your cart yet.
+                </p>
+
+                <br>
+
+                <a href="/" class="shop-button">
+                    Start Shopping
+                </a>
+
+            </div>
+
+        {% endif %}
+
+    </section>
+
+
+    <!-- Footer -->
+    <footer>
+
+        <h3>RetailIQ Shopping</h3>
+
+        <p>Smart Shopping. Better Recommendations.</p>
+
+        <p>Powered by RetailIQ Customer Analytics</p>
+
+    </footer>
+
+</body>
+</html>

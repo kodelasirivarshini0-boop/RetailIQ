@@ -1,0 +1,127 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout - RetailIQ</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .checkout-container {
+            max-width: 750px;
+            margin: 40px auto;
+            padding: 30px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 12px #ddd;
+        }
+
+        .checkout-container h2 {
+            margin-bottom: 20px;
+        }
+
+        .checkout-container input,
+        .checkout-container textarea {
+            width: 100%;
+            padding: 13px;
+            margin: 10px 0 18px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+
+        .checkout-container label {
+            font-weight: bold;
+        }
+
+        .order-summary {
+            background: #f1f5f9;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+        }
+
+        .checkout-container button {
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .error {
+            color: #dc2626;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="logo">RetailIQ Shopping</div>
+    <nav>
+        <a href="/">Home</a>
+        <a href="/cart">Cart</a>
+    </nav>
+</header>
+
+<div class="checkout-container">
+
+    <h2>Customer Checkout</h2>
+
+    {% if error %}
+        <p class="error">{{ error }}</p>
+    {% endif %}
+
+    <div class="order-summary">
+        <h3>Order Summary</h3>
+
+        {% for item in cart_items %}
+            <p>
+                {{ item.description }}
+                × {{ item.quantity }}
+                — ₹{{ item.total_price }}
+            </p>
+        {% endfor %}
+
+        <hr>
+        <h3>Total Amount: ₹{{ total }}</h3>
+    </div>
+
+    <form method="POST">
+
+        <label>Customer Name</label>
+        <input type="text" name="name"
+               placeholder="Enter your name" required>
+
+        <label>Email Address</label>
+        <input type="email" name="email"
+               placeholder="Enter your email" required>
+
+        <label>Phone Number</label>
+        <input type="tel" name="phone"
+               placeholder="Enter your phone number" required>
+
+        <label>Delivery Address</label>
+        <textarea name="address" rows="4"
+                  placeholder="Enter your complete address"
+                  required></textarea>
+
+        <label>Country</label>
+        <input type="text" name="country"
+               value="India" required>
+
+        <button type="submit" class="shop-button">
+            Place Order
+        </button>
+
+    </form>
+
+</div>
+
+<footer>
+    <h3>RetailIQ Shopping</h3>
+    <p>Smart Shopping. Better Recommendations.</p>
+</footer>
+
+</body>
+</html>
